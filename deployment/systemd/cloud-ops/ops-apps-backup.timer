@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily OPS Applications Backup Timer
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+Persistent=true
+AccuracySec=1min
+Unit=ops-apps-backup.service
+
+[Install]
+WantedBy=timers.target

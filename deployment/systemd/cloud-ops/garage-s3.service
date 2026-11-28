@@ -1,0 +1,18 @@
+[Unit]
+Description=Garage S3 Object Storage
+Requires=docker.service tailscaled.service
+After=docker.service tailscaled.service network-online.target
+RequiresMountsFor=/srv/garage
+ConditionPathIsMountPoint=/srv/garage
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/cloud/garage
+ExecStartPre=/usr/bin/mountpoint -q /srv/garage
+ExecStart=/usr/bin/docker compose up --abort-on-container-exit
+ExecStop=/usr/bin/docker compose stop
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

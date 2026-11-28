@@ -1,0 +1,17 @@
+[Unit]
+Description=TDMU Nextcloud MariaDB Backup
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 60); do if [ "$(docker inspect -f "{{.State.Health.Status}}" nextcloud-db-1 2>/dev/null)" = healthy ]; then exit 0; fi; sleep 5; done; exit 1'
+ExecStart=/opt/cloud/scripts/backup-nextcloud-db.sh
+TimeoutStartSec=600
+Restart=on-failure
+RestartSec=60

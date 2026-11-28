@@ -1,0 +1,12 @@
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp on tailscale0       ALLOW IN    Anywhere                   # SSH via Tailscale
+41641/udp on eth0          ALLOW IN    Anywhere                   # Tailscale transport
+10.10.20.10 22/tcp on eth1 ALLOW IN    10.10.20.20                # Allow SSH from cloud-ops secui
+22/tcp (v6) on tailscale0  ALLOW IN    Anywhere (v6)              # SSH via Tailscale
+41641/udp (v6) on eth0     ALLOW IN    Anywhere (v6)              # Tailscale transport

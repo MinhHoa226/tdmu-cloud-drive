@@ -1,0 +1,2 @@
+# /etc/sudoers.d/secui-ops (chmod 0440, owner root:root)
+secui ALL=(root) NOPASSWD: /usr/local/sbin/secui-ops-wrapper.py

@@ -1,0 +1,43 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+
+    networks:
+      default:
+        ipv4_address: 172.18.0.2
+
+    ports:
+      - "127.0.0.1:3001:3001"
+
+    volumes:
+      - ./data:/app/data
+
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+
+    cpus: 1.0
+    mem_limit: 384m
+    memswap_limit: 512m
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+networks:
+  default:
+    name: uptime-kuma_default
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-c7280ccb25aa
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+          gateway: 172.18.0.1

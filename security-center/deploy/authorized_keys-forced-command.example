@@ -1,0 +1,2 @@
+# /var/lib/secui/.ssh/authorized_keys on CLOUD-APP (chmod 0600)
+command="sudo -n /usr/local/sbin/secui-app-wrapper.py $SSH_ORIGINAL_COMMAND",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty ssh-ed25519 AAAA... secui@cloud-ops

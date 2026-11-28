@@ -1,0 +1,61 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.credentials
+credentials.json
+secrets.json
+authorized_keys
+known_hosts
+id_rsa*
+id_ed25519*
+.ssh/
+garage.toml
+!garage.toml.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Databases and runtime data
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.log
+data/
+logs/
+runtime/
+
+# Backup archives
+backups/
+exports/
+*.tar
+*.tar.gz
+*.gz
+*.zip
+*.7z
+*.bak
+*.tmp
+SHA256SUMS
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

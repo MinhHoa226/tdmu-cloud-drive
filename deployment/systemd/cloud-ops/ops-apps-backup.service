@@ -1,0 +1,17 @@
+[Unit]
+Description=TDMU Security Center and Uptime Kuma Backup
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service secui.service
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 60); do if systemctl is-active --quiet secui && [ "$(docker inspect -f "{{.State.Health.Status}}" uptime-kuma 2>/dev/null)" = healthy ]; then exit 0; fi; sleep 5; done; exit 1'
+ExecStart=/opt/cloud/scripts/backup-ops-apps.sh
+TimeoutStartSec=600
+Restart=on-failure
+RestartSec=60

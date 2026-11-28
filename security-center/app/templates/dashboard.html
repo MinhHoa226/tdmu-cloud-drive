@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="user-role" content="{{ user.role }}">
+  <title>Security Control Center</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🛡️</div>
+    <div>
+      <div>Cloud Security Center</div>
+      <div style="font-size:11px;font-weight:400;color:var(--muted)">CLOUD-OPS &amp; CLOUD-APP Infrastructure</div>
+    </div>
+    <span class="badge ok" style="margin-left:6px">● {{ user.username }} ({{ user.role }})</span>
+  </div>
+  <div class="top-actions">
+    <div class="sync-meta">
+      <span id="lastSync">Đang đồng bộ...</span>
+      <label class="switch-wrap" title="Tự động cập nhật dữ liệu mỗi 15 giây">
+        <input type="checkbox" id="autoRefresh" checked> Tự động (15s)
+      </label>
+    </div>
+    <button class="secondary sm" id="refreshBtn" onclick="refreshAll()">↻ Làm mới</button>
+    <button class="danger sm" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="grid-2" id="healthGrid">
+    <div class="card"><div class="card-sub">Đang kiểm tra trạng thái CLOUD-OPS...</div></div>
+    <div class="card"><div class="card-sub">Đang kiểm tra trạng thái CLOUD-APP...</div></div>
+  </section>
+
+  {% if user.role in ["admin", "viewer"] %}
+  <section class="card" id="infraPanel">
+
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">
+          Infrastructure Monitoring
+        </h3>
+
+        <div class="card-sub">
+          Giám sát tài nguyên CLOUD-APP và CLOUD-OPS
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge neutral" id="infraBadge">
+          Đang tải...
+        </span>
+
+        <button class="secondary sm"
+                onclick="refreshInfrastructure()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+
+    <div id="infraContent">
+      Đang thu thập dữ liệu hệ thống...
+    </div>
+
+    <div class="card-sub"
+         id="infraUpdated"
+         style="margin-top:12px">
+    </div>
+
+  </section>
+  {% endif %}
+
+
+
+  {% if user.role in ["admin", "viewer"] %}
+  <section class="card" id="garagePanel">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Garage S3 Object Storage</h3>
+        <div class="card-sub">
+          CLOUD-OPS - Primary Object Storage
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge neutral" id="garageBadge">
+          Đang tải...
+        </span>
+        <button class="secondary sm"
+                onclick="refreshGarage()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+
+    <div id="garageContent">
+      Đang thu thập dữ liệu Garage...
+    </div>
+
+    <div class="card-sub"
+         id="garageUpdated"
+         style="margin-top:12px">
+    </div>
+  </section>
+  {% endif %}
+
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔒 Fail2ban — CLOUD-OPS</h3>
+          <div class="card-sub">Jail: <span class="mono">sshd</span> (SSH Intrusion Prevention)</div>
+        </div>
+        <span class="badge neutral">OPS</span>
+      </div>
+      <div id="f2bOps">Đang tải dữ liệu...</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔒 Fail2ban — CLOUD-APP</h3>
+          <div class="card-sub">Jail: <span class="mono">sshd</span> (SSH Intrusion Prevention)</div>
+        </div>
+        <span class="badge neutral">APP</span>
+      </div>
+      <div id="f2bApp">Đang tải dữ liệu...</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    {% if user.role == "admin" %}
+<div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔓 Gỡ chặn IP (Fail2ban Unban)</h3>
+          <div class="card-sub">Mở khóa địa chỉ IP bị chặn nhầm trên máy chủ</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="unbanServer">Máy chủ mục tiêu</label>
+        <select id="unbanServer">
+          <option value="cloud-app">CLOUD-APP (100.64.0.10)</option>
+          <option value="cloud-ops">CLOUD-OPS (100.64.0.20)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="unbanIp">Địa chỉ IPv4 / IPv6</label>
+        <input id="unbanIp" class="mono" placeholder="VD: 203.0.113.45 (hoặc bấm vào thẻ IP phía trên)">
+      </div>
+      <div class="field">
+        <label for="unbanReason">Lý do gỡ chặn (lưu vào Audit Log)</label>
+        <input id="unbanReason" placeholder="Bắt buộc tối thiểu 5 ký tự (VD: IP văn phòng đăng nhập sai mật khẩu)">
+      </div>
+      <button onclick="doUnban()" style="width:100%">Xác nhận gỡ chặn IP</button>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">☁️ Nextcloud Brute-force Protection</h3>
+          <div class="card-sub">Kiểm tra &amp; đặt lại giới hạn đăng nhập trên CLOUD-APP</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ncIp">Địa chỉ IP cần tra cứu</label>
+        <input id="ncIp" class="mono" placeholder="VD: 14.161.x.x">
+      </div>
+      {% if user.role == "admin" %}
+<div class="field">
+        <label for="ncReason">Lý do đặt lại (chỉ dùng khi bấm Reset Brute-force)</label>
+        <input id="ncReason" placeholder="VD: Người dùng quên mật khẩu Nextcloud (>= 5 ký tự)">
+      </div>
+      {% endif %}
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <button class="secondary" style="flex:1" onclick="checkNcBf()">🔍 Kiểm tra IP</button>
+        {% if user.role == "admin" %}
+<button class="danger" style="flex:1" onclick="resetNcBf()">↺ Reset Brute-force</button>
+        {% endif %}
+      </div>
+      <div id="ncResult" class="result-box">Nhập IP và bấm "Kiểm tra IP" để xem trạng thái brute-force.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">🔐 Xác thực 2 lớp (MFA TOTP)</h3>
+        <div class="card-sub">Bảo vệ tài khoản bằng Google Authenticator / Authy. Bật hoặc tắt MFA đều yêu cầu mã OTP hợp lệ chưa sử dụng.</div>
+      </div>
+      {% if user.mfa_enabled %}
+        <span class="badge ok">● ĐANG BẬT</span>
+      {% else %}
+        <span class="badge warn">○ ĐANG TẮT</span>
+      {% endif %}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">TOTP Setup Secret Key (dùng khi thêm vào ứng dụng Authenticator):</div>
+        {% if not user.mfa_enabled %}
+          <div class="secret-box">
+            <span id="totpSecretText">{{ user.totp_secret }}</span>
+            <button type="button" class="secondary sm" onclick="copySecret()">Sao chép</button>
+          </div>
+          {% else %}
+          <div class="secret-box" style="color:var(--muted)"><span>•••••••••••••••••••••••••••••••• (Đã ẩn để bảo mật)</span></div>
+          {% endif %}
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input id="mfaCode" maxlength="6" inputmode="numeric" placeholder="Mã 6 số OTP" style="width:160px;text-align:center;font-weight:600;letter-spacing:0.15em">
+        {% if user.mfa_enabled %}
+          <button class="danger" onclick="toggleMfa(false)">Tắt MFA</button>
+        {% else %}
+          <button onclick="toggleMfa(true)">Kích hoạt MFA</button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if user.role == "admin" %}
+<section class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">📄 Nhật ký Nextcloud (CLOUD-APP)</h3>
+          <div class="card-sub">Tối đa 40 dòng nhật ký gần nhất từ Nextcloud</div>
+          <span id="ncLogStatus" class="badge neutral">Đang tải</span>
+        </div>
+        <button class="secondary sm" onclick="scrollLogBottom('ncLogs')">↓ Cuối</button>
+      </div>
+      <div class="nc-log-stats">
+        <div class="nc-stat nc-level-0">
+          <span>DEBUG</span>
+          <strong id="ncCount0">-</strong>
+        </div>
+        <div class="nc-stat nc-level-1">
+          <span>INFO</span>
+          <strong id="ncCount1">-</strong>
+        </div>
+        <div class="nc-stat nc-level-2">
+          <span>WARNING</span>
+          <strong id="ncCount2">-</strong>
+        </div>
+        <div class="nc-stat nc-level-3">
+          <span>ERROR</span>
+          <strong id="ncCount3">-</strong>
+        </div>
+        <div class="nc-stat nc-level-4">
+          <span>FATAL</span>
+          <strong id="ncCount4">-</strong>
+        </div>
+      </div>
+
+      <div class="log-toolbar nc-log-toolbar">
+        <input
+          id="ncFilter"
+          placeholder="Tìm IP, ứng dụng, nội dung..."
+          oninput="renderNextcloudLogs()"
+        >
+        <select
+          id="ncLevelFilter"
+          onchange="renderNextcloudLogs()"
+        >
+          <option value="all">Tất cả mức độ</option>
+          <option value="0">DEBUG</option>
+          <option value="1">INFO</option>
+          <option value="2">WARNING</option>
+          <option value="3">ERROR</option>
+          <option value="4">FATAL</option>
+        </select>
+      </div>
+
+      <div id="ncLogSummary" class="nc-log-summary">
+        Đang tải dữ liệu...
+      </div>
+
+      <div id="ncLogs" class="logbox nc-logbox">
+        Đang tải nhật ký...
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">📄 Nhật ký Security OPS (CLOUD-OPS)</h3>
+          <div class="card-sub">Nhật ký chọn lọc từ auth.log và fail2ban.log</div>
+          <span id="opsLogStatus" class="badge neutral">Đang tải</span>
+        </div>
+        <button class="secondary sm" onclick="scrollLogBottom('opsLogs')">↓ Cuối</button>
+      </div>
+      <div class="ops-log-stats">
+
+        <div class="ops-stat ops-category-ssh_success">
+          <span>SSH SUCCESS</span>
+          <strong id="opsCountSuccess">-</strong>
+        </div>
+
+        <div class="ops-stat ops-category-auth_failure">
+          <span>AUTH FAILURE</span>
+          <strong id="opsCountFailure">-</strong>
+        </div>
+
+        <div class="ops-stat ops-category-warning">
+          <span>BAN / UNBAN</span>
+          <strong id="opsCountBan">-</strong>
+        </div>
+
+        <div class="ops-stat ops-category-found">
+          <span>AUTH LOGS</span>
+          <strong id="opsCountAuth">-</strong>
+        </div>
+
+        <div class="ops-stat ops-category-found">
+          <span>FAIL2BAN LOGS</span>
+          <strong id="opsCountF2b">-</strong>
+        </div>
+
+        <div class="ops-stat ops-category-polling">
+          <span>POLLING TRONG MẪU</span>
+          <strong id="opsCountPolling">-</strong>
+        </div>
+
+      </div>
+
+      <div class="log-toolbar">
+        <input
+          id="opsFilter"
+          placeholder="Tìm IP, user, nội dung..."
+          oninput="renderOpsLogs()"
+        >
+      </div>
+
+      <div class="ops-log-filters">
+
+        <select id="opsSourceFilter" onchange="renderOpsLogs()">
+          <option value="all">Tất cả nguồn</option>
+          <option value="auth.log">Auth Logs</option>
+          <option value="fail2ban.log">Fail2ban Logs</option>
+        </select>
+
+        <select id="opsCategoryFilter" onchange="renderOpsLogs()">
+          <option value="all">Tất cả sự kiện</option>
+          <option value="ssh_success">SSH Success</option>
+          <option value="ssh_failure">SSH Failure</option>
+          <option value="auth_failure">Auth Failure</option>
+          <option value="ban">Ban</option>
+          <option value="unban">Unban</option>
+          <option value="found">Found</option>
+          <option value="warning">Warning</option>
+          <option value="error">Error</option>
+          <option value="sudo">Sudo</option>
+          <option value="session">Session</option>
+          <option value="polling">Polling</option>
+          <option value="other">Other</option>
+        </select>
+
+      </div>
+
+      <label class="ops-polling-toggle">
+        <input
+          type="checkbox"
+          id="opsHidePolling"
+          checked
+          onchange="renderOpsLogs()"
+        >
+        Ẩn log giám sát định kỳ
+      </label>
+
+      <div class="ops-log-note">
+        Tập nhật ký có giới hạn, ưu tiên sự kiện bảo mật.
+        Polling trong mẫu không phải tổng lịch sử.
+      </div>
+
+      <div id="opsLogSummary" class="ops-log-summary">
+        Đang tải dữ liệu...
+      </div>
+
+      <div id="opsLogs" class="logbox ops-logbox">
+        Đang tải nhật ký...
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">📋 Lịch sử thao tác quản trị (Audit Log)</h3>
+        <div class="card-sub">Ghi vết toàn bộ hành động đăng nhập, cấu hình MFA và gỡ chặn IP</div>
+      </div>
+      <span class="badge neutral" id="auditCount">0 bản ghi</span>
+    </div>
+
+<div class="audit-log-stats">
+
+      <div class="audit-stat audit-stat-total">
+        <span>TỔNG BẢN GHI</span>
+        <strong id="auditTotal">-</strong>
+      </div>
+
+      <div class="audit-stat audit-stat-success">
+        <span>SUCCESS</span>
+        <strong id="auditSuccess">-</strong>
+      </div>
+
+      <div class="audit-stat audit-stat-failed">
+        <span>FAILED</span>
+        <strong id="auditFailed">-</strong>
+      </div>
+
+      <div class="audit-stat audit-stat-denied">
+        <span>DENIED</span>
+        <strong id="auditDenied">-</strong>
+      </div>
+
+    </div>
+
+    <div class="audit-log-toolbar">
+
+      <input
+        id="auditFilter"
+        placeholder="Tìm người dùng, IP, hành động, lý do..."
+        oninput="renderAuditLogs()"
+      >
+
+      <select
+        id="auditStatusFilter"
+        onchange="renderAuditLogs()"
+      >
+        <option value="all">Tất cả trạng thái</option>
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="FAILED">FAILED</option>
+        <option value="DENIED">DENIED</option>
+      </select>
+
+      <select
+        id="auditActionFilter"
+        onchange="renderAuditLogs()"
+      >
+        <option value="all">Tất cả hành động</option>
+      </select>
+
+      <select
+        id="auditServerFilter"
+        onchange="renderAuditLogs()"
+      >
+        <option value="all">Tất cả máy chủ</option>
+        <option value="cloud-app">CLOUD-APP</option>
+        <option value="cloud-ops">CLOUD-OPS</option>
+      </select>
+
+    </div>
+
+    <div class="audit-log-note">
+      <span id="auditLogStatus" class="badge neutral">
+        Đang tải
+      </span>
+      Thống kê trong tối đa 100 bản ghi gần nhất.
+      DENIED trùng lặp được hạn chế trong 60 giây.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Người thực hiện</th>
+            <th>IP Nguồn</th>
+            <th>Máy chủ</th>
+            <th>Hành động</th>
+            <th>Đối tượng</th>
+            <th>Lý do</th>
+            <th>Trạng thái</th>
+            <th>Chi tiết</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+<script src="/static/js/app.js"></script>
+</body></html>

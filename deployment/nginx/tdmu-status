@@ -1,0 +1,94 @@
+server {
+
+    listen 100.64.0.20:8082;
+    listen 127.0.0.1:8082;
+
+    server_name _;
+
+    server_tokens off;
+
+    access_log /var/log/nginx/tdmu-status-access.log;
+    error_log /var/log/nginx/tdmu-status-error.log;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host 127.0.0.1:3001;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Cookie "";
+    proxy_set_header Authorization "";
+
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 15s;
+
+    # Redirect to the approved public page.
+    location = / {
+        return 302 /status/tdmu-cloud;
+    }
+
+    # Public status page.
+    location = /status/tdmu-cloud {
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    # Public status information.
+    location = /api/status-page/tdmu-cloud {
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    # Public heartbeat history.
+    location = /api/status-page/heartbeat/tdmu-cloud {
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    # Public manifest.
+    location = /api/status-page/tdmu-cloud/manifest.json {
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    # Static frontend resources.
+    location ^~ /assets/ {
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    location = /icon.svg {
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    location = /favicon.ico {
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    location = /manifest.json {
+        proxy_pass http://127.0.0.1:3001;
+    }
+
+    # Deny all unapproved endpoints.
+    location / {
+        return 403;
+    }
+}

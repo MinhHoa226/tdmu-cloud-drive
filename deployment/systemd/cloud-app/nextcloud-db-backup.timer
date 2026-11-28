@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Nextcloud MariaDB Backup Timer
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+AccuracySec=1min
+Unit=nextcloud-db-backup.service
+
+[Install]
+WantedBy=timers.target

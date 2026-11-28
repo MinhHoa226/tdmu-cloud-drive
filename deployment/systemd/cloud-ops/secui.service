@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloud Security Control Center (Gunicorn)
+After=network.target
+
+[Service]
+User=secui
+Group=secui
+WorkingDirectory=/opt/cloud/security-center
+Environment=SECUI_ENV_FILE=/var/lib/secui/data/.env
+ExecStart=/opt/cloud/security-center/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8090 --timeout 30 run:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

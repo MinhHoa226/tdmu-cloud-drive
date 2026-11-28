@@ -1,0 +1,15 @@
+services:
+  garage:
+    image: dxflrs/garage:v2.3.0
+    container_name: garaged
+    restart: "no"
+    network_mode: host
+    mem_limit: 512m
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - /srv/garage/meta:/var/lib/garage/meta
+      - /srv/garage/data:/var/lib/garage/data
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

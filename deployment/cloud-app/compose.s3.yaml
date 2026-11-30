@@ -1,0 +1,18 @@
+# Fresh deployment override, not a change to the running laboratory.
+# docker compose -f compose.yaml -f compose.s3.yaml up -d
+# Both app and cron need the same S3 environment because they share Nextcloud config.
+x-s3-env: &s3-env
+  OBJECTSTORE_S3_BUCKET: nextcloud
+  OBJECTSTORE_S3_HOST: ${S3_HOST:?Set actual OPS VPN address}
+  OBJECTSTORE_S3_PORT: "3900"
+  OBJECTSTORE_S3_REGION: garage
+  OBJECTSTORE_S3_KEY: ${S3_ACCESS_KEY:?Set restricted Garage access key}
+  OBJECTSTORE_S3_SECRET: ${S3_SECRET_KEY:?Set Garage secret privately}
+  OBJECTSTORE_S3_SSL: "false"
+  OBJECTSTORE_S3_USEPATH_STYLE: "true"
+  OBJECTSTORE_S3_AUTOCREATE: "false"
+services:
+  app:
+    environment: *s3-env
+  cron:
+    environment: *s3-env

@@ -1,55 +1,20 @@
 # Monitoring
 
-## Infrastructure Monitoring
-
-The Security Center collects information from both VMs:
-
-- CPU usage.
-- RAM and swap usage.
-- Disk usage.
-- Uptime.
-- Container and service state.
-
-Infrastructure data refreshes approximately every 30 seconds
-when the monitoring interface is active.
-
-## Garage Monitoring
-
-The Garage monitoring module reports:
-
-- Node and layout status.
-- Bucket usage and object count.
-- Storage filesystem usage.
-- S3 request and error counters.
-
-Garage information refreshes approximately every 60 seconds.
-
-Request counters are cumulative process metrics and must
-not be interpreted as successful requests only.
+Security Center reports CPU, RAM, swap, disk, uptime, containers and services for both VMs. Infrastructure data refreshes approximately every 30 seconds while the view is active. Garage monitoring refreshes approximately every 60 seconds and reports node/layout, bucket use, object count, disk use and S3 request/error counters. Counters are cumulative since process start, not successful requests only.
 
 ## Uptime Kuma
 
-| Monitor | Purpose |
-|---|---|
-| Cloud Drive | Public HTTPS application check |
-| Security Center | Private HTTPS availability check |
-| Cloud Storage S3 | Restricted S3 endpoint response |
-| CLOUD-APP Connectivity | TCP SSH connectivity |
+| Monitor | Method | Interval | Accepted result |
+| --- | --- | ---: | --- |
+| Cloud Drive | Public HTTPS `/status.php` | 60 s | 200–299, verify certificate |
+| Security Center | OPS VPN HTTPS :8443/login | 60 s | 200–299; lab self-signed origin exception |
+| Cloud Storage S3 | OPS VPN HTTP :3900/ | 60 s | 403 only |
+| CLOUD-APP Connectivity | APP VPN TCP :22 | 120 s | TCP connect |
 
-All four monitors were confirmed UP during integration testing.
+All four monitors were UP during integration testing. S3 403 checks endpoint availability, not object integrity. Configure retries (2) and retry intervals of 30 seconds for HTTP checks and 60 seconds for TCP; use a 15-second HTTP timeout. Adapt the Kuma bridge and firewall together.
 
-The S3 monitor accepts HTTP 403 from an unsigned request.
-It verifies endpoint availability, not authenticated
-object reads or writes.
+## Public status page
 
-## Status Page
+Only Cloud Drive and Cloud Storage S3 appear on slug `tdmu-cloud`. The public hostname was published on 2026-11-29 via Nginx :8082. The administration UI remains loopback :3001, accessed through authorized SSH forwarding. Selected protected routes returned 403. See [final security test](FINAL_SECURITY_TEST.md).
 
-Only Cloud Drive and Cloud Storage S3 are displayed
-on the restricted status page.
-
-Security Center and APP connectivity remain internal.
-
-The Kuma administration interface is accessible through
-an authorized SSH tunnel rather than the status page proxy.
-
-Public-domain publication of the status page is pending.
+Controlled outages and notification delivery are not asserted as tested. Kuma shares the OPS VM and physical host, so whole-host failure can interrupt monitoring itself.

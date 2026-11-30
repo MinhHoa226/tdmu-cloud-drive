@@ -2,13 +2,14 @@
 
 ## Network Security
 
-- UFW is enabled on both VMs.
-- Remote SSH access is restricted through Tailscale.
-- Internal database and cache ports are not published.
-- Garage S3 access is restricted to authorized sources.
-- Garage RPC and administrative interfaces use loopback.
-- Gunicorn and Uptime Kuma administration use loopback.
-- Nginx limits access to selected status page routes.
+- UFW is enabled on both VMs; Tailscale grants restrict VPN access.
+- SSH administration uses Tailscale; Security Center uses private inter-VM SSH for restricted commands.
+- Database/cache ports are not published. Garage S3 is restricted to authorized sources; RPC/admin, Gunicorn and Kuma administration use loopback.
+- Nginx exposes selected status page routes only.
+
+## Public access
+
+Cloud Drive and the restricted status page use Cloudflare HTTPS and Tunnel. Security Center uses Cloudflare Access with an email allow policy, JWT validation configured at the tunnel, and origin TLS with trusted CA and matching SAN. The direct Tailscale path to port 8443 remains subject to VPN grants and application login, not Cloudflare Access. The origin trust check and unauthenticated redirects were observed; denial of an unapproved email and invalid/expired JWT require separate tests. See [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
 
 ## Security Center Roles
 
@@ -17,59 +18,25 @@
 | Dashboard | Yes | Yes |
 | Infrastructure monitoring | Yes | Yes |
 | Garage monitoring | Yes | Yes |
-| Fail2Ban status | Yes | Yes |
+| Fail2ban status | Yes | Yes |
 | Unban and brute-force reset | Yes | No |
 | Nextcloud and OPS logs | Yes | No |
 | Administrative audit logs | Yes | No |
 
-Authorization is enforced in the backend as well as
-the user interface.
+Authorization is enforced in the backend and interface.
 
-## Authentication
+## Authentication and application security
 
-The Security Center uses password hashing and TOTP MFA.
-
-Authentication includes failed-login handling,
-temporary account locking, TOTP replay protection
-and session expiration.
+Password hashing, optional TOTP, failed-login handling, temporary account locking, replay protection and session expiration are implemented. CSRF validation, output escaping, restricted caching, administrative audit logging and trusted reverse-proxy handling support application security. Two original accounts had MFA enabled; two newly created TV1 accounts had MFA off at the last audit. Direct VPN login does not inherit the Cloudflare Access gate.
 
 ## Command Execution
 
-Administrative operations use restricted command wrappers,
-fixed command arguments and SSH forced-command restrictions.
+Restricted wrappers use allowlisted actions and arguments and SSH forced-command restrictions. Production wrappers and their parent directories must not be writable by the application account. SSH host verification is required. The service account must not have Docker group membership or unrestricted sudo. See [deployment guide](DEPLOYMENT_GUIDE.md).
 
-Production wrappers are owned by root and must not be
-writable by the application service account.
+## Audit Logs and credentials
 
-SSH host verification is required.
+Audit records include actor, action, target, source, timestamp, result and detail. They are not a tamper-proof external audit system. Never publish passwords, S3 secrets, tunnel tokens, private keys, MFA secrets, databases or backup archives. Previously exposed credentials require rotation before real-world use.
 
-## Application Security
+## Verification scope
 
-- CSRF validation for protected requests.
-- Role-based authorization.
-- Output escaping in log rendering.
-- Restricted response caching.
-- Administrative audit logging.
-- Trusted reverse-proxy handling.
-
-## Audit Logs
-
-Audit records include actor, action, target, source,
-timestamp, result and additional details.
-
-Logs assist accountability but are not a tamper-proof
-external audit system.
-
-## Credential Handling
-
-Never publish real passwords, S3 secrets, tunnel tokens,
-private SSH keys, MFA secrets or application databases.
-
-Previously exposed deployment credentials must be
-rotated before real-world use.
-
-## Verification Scope
-
-Functional authorization and endpoint restrictions
-were tested. This does not constitute a comprehensive
-penetration test or formal security certification.
+Functional authorization and endpoint restrictions were tested. Outer hypervisor/router firewall verification, Docker/Tailscale netfilter ordering, and comprehensive penetration testing are not claimed. See [final security test](FINAL_SECURITY_TEST.md) for observed results.

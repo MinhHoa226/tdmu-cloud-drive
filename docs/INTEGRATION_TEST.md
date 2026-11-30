@@ -1,8 +1,6 @@
 # End-to-End Integration Testing
 
-Test date: 2026-11-28.
-
-## Integration Test Matrix
+Test date: 2026-11-28. This matrix records the original integration scope, not a fresh repository deployment.
 
 | ID | Test | Result |
 |---|---|---|
@@ -25,38 +23,16 @@ Test date: 2026-11-28.
 
 ## File Integrity Test
 
-A randomly generated 10 MiB file was uploaded through
-Nextcloud and downloaded to the client.
-
-The Garage Nextcloud bucket increased from approximately
-10.4 MiB to 20.4 MiB.
-
-The object count increased from 98 to 99.
-
-The SHA256 checksums of the original and downloaded files
-matched.
+A randomly generated 10 MiB file was uploaded and downloaded through Nextcloud. Garage's Nextcloud bucket increased from approximately 10.4 MiB to 20.4 MiB, with object count 98 to 99. The original and downloaded SHA256 checksums matched.
 
 ## Security Verification
 
-Unauthenticated protected APIs returned HTTP 401.
+Unauthenticated protected APIs returned HTTP 401; restricted Kuma routes returned HTTP 403. Eight selected internal service ports were not reachable from the remote test client. Both VMs reported active UFW and no failed systemd units at the time of this test.
 
-Restricted Uptime Kuma routes returned HTTP 403.
+## Subsequent Validation (2026-11-29)
 
-Eight tested internal service ports were inaccessible
-directly from the remote test client.
-
-Both VMs reported active UFW and zero failed systemd units.
+Host-assisted VM startup and backup catch-up, origin certificate trust with explicit CA/SAN, public status route restrictions, Cloudflare Access redirects and seven TV1 TCP reachability checks were recorded separately in [Cold Boot Test](COLD_BOOT_TEST.md) and [Final Security Test](FINAL_SECURITY_TEST.md). The latter does not independently verify invalid/expired JWT rejection or an unapproved Access email.
 
 ## Test Limitations
 
-These are observed results from the laboratory environment.
-
-Quota enforcement beyond the configured storage limit,
-pre-sharing privacy as a separate test, trusted certificate
-validation for Security Center and deliberate service outage
-testing remain unverified.
-
-The sanitized repository has not been independently
-redeployed and subjected to the complete test matrix.
-
-Full cold boot testing remains pending.
+Quota overflow, pre-sharing privacy as a separate test, deliberate outages and notification delivery, file integrity after cold boot, and full integrated disaster recovery are outside the recorded evidence. The sanitized repository has not been independently redeployed and subjected to the complete matrix. See [rebuild checklist](REBUILD_CHECKLIST.md).

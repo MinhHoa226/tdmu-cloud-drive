@@ -1,53 +1,18 @@
-# Team Handover
+# Team Responsibilities and Handover
 
-## Member 1 - Infrastructure Owner
+| Member | Responsibilities |
+| --- | --- |
+| TV1 (`PLprvno1`) | Physical host, Hyper-V, network, initial Nextcloud/Garage infrastructure, Tailscale policy, Cloudflare publication, origin TLS/Access, coordinated cold boot and final checks |
+| TV2 (`MinhHoa226`) | Remote VM operations, Security Center development and hardening, monitoring, restricted status page, backup automation, component restore, integration tests and initial repository |
 
-Responsibilities:
+## Technical records
 
-- Physical host and Hyper-V management.
-- VM lifecycle and resource allocation.
-- Tailscale administrative policy.
-- Cloudflare Tunnel and DNS configuration.
-- Public-domain publication.
-- Host-assisted cold boot testing.
+TV2's initial release contains application code and configuration references. TV1's subsequent commits add Hyper-V startup, logrotate fixes, network/access references, Cloudflare documentation and validation records. Both contributors are represented in the Git history.
 
-## Member 2 - Remote Operations
+TV2-01 through TV2-07: operational features implemented. TV2-08: host-assisted startup and backup catch-up observed on November 29, with logrotate manually rechecked after the fix. TV2-09: component recovery and backup integrity verified within documented scope. TV2-10: functional integration checks recorded. TV2-11: sanitized repository published; this documentation update improves rebuild guidance. TV2-12: report and demonstration activities are outside this technical record.
 
-Responsibilities:
+## Operational handover procedure
 
-- Remote VM administration through SSH.
-- Security Center development and hardening.
-- Infrastructure and Garage monitoring.
-- Uptime Kuma and restricted status page.
-- Backup automation and recovery verification.
-- Integration testing.
-- Repository and technical documentation.
+Provide repository access, explain the deployment and recovery guide, transfer credentials only through an authorized private channel, and protect off-host backups with restricted access and encryption at rest. Verify manifests before use. Do not store production secrets or archives in Git. Confirm ownership of administrative accounts and recovery access separately.
 
-## Task Status
-
-| Task | Status |
-|---|---|
-| TV2-01 | Completed |
-| TV2-02 | Completed |
-| TV2-03 | Completed |
-| TV2-04 | Completed |
-| TV2-05 | Completed |
-| TV2-06 | Completed |
-| TV2-07 | Completed |
-| TV2-08 | Pending host-assisted cold boot |
-| TV2-09 | Completed within component recovery scope |
-| TV2-10 | Completed within functional test scope |
-| TV2-11 | In progress |
-| TV2-12 | Pending |
-
-## Handover Requirements
-
-Provide sanitized source code and configuration references.
-
-Transfer operational credentials through an approved
-private channel, not through GitHub.
-
-Protect backup archives and document their recovery locations.
-
-Complete host-assisted cold boot verification before
-claiming successful automatic recovery after shutdown.
+See [TV1 update](TV1_DEPLOYMENT_UPDATE.md), [backup and recovery](BACKUP_RESTORE.md) and [rebuild checklist](REBUILD_CHECKLIST.md).

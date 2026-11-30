@@ -1,0 +1,19 @@
+<?php
+// Reference for a NEW installation only. Do not enable alongside the Docker S3 env method.
+// Copy outside Git, fill in credentials privately, and restrict access to the web service.
+$CONFIG = [
+    'objectstore' => [
+        'class' => '\\OC\\Files\\ObjectStore\\S3',
+        'arguments' => [
+            'bucket' => 'nextcloud',
+            'hostname' => '100.64.0.20', // illustrative OPS Tailscale address
+            'port' => 3900,
+            'region' => 'garage',
+            'key' => '', // required: restricted Garage key ID
+            'secret' => '', // required: matching secret
+            'use_ssl' => false, // HTTP inside encrypted Tailscale path; never public HTTP
+            'use_path_style' => true,
+            'autocreate' => false,
+        ],
+    ],
+];

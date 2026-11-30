@@ -59,3 +59,13 @@ SHA256SUMS
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Additional local deployment secrets and scanner output
+garage-primary.config.php
+config.php
+cloudflared/
+.cloudflared/
+*.token
+*.secret
+gitleaks-report*.json
+!garage-primary.config.php.example

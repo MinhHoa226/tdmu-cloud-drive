@@ -1,44 +1,26 @@
 # Changelog
 
-## 2026-11-28
+## 2026-11-30 — Repository finalization
 
-### Security Center
+- Synchronized baseline documentation with the TV1 deployment evidence.
+- Added fresh-install S3 Compose override and optional PHP configuration reference.
+- Added firewall command reference with dry-run default, APP sudoers and restricted SSH key example.
+- Improved portable Tailscale readiness and documented safe rebuild order and validation.
+- Preserved historical test scope; no new production changes or complete rebuild are asserted.
 
-- Added Garage S3 monitoring.
-- Added APP and OPS infrastructure monitoring.
-- Implemented shared monitoring access for Admin and Viewer.
-- Hardened authentication, MFA replay protection and CSRF.
-- Improved Nextcloud and OPS log filtering.
-- Improved administrative audit logging.
-- Added Viewer account provisioning.
+## 2026-11-29 — Infrastructure validation (TV1 and TV2)
 
-### Availability Monitoring
+- Set OPS startup delay to 30 seconds and APP to 120 seconds; observed correct startup order.
+- Verified persistent backup timer catch-up on both VMs.
+- Added logrotate/Fail2ban readiness drop-ins and confirmed successful manual re-run.
+- Published Status Page and Security Center; configured Access and trusted origin certificate settings.
+- Corrected public status redirect and recorded HTTP/TCP access checks.
 
-- Deployed Uptime Kuma.
-- Configured four service monitors.
-- Implemented a restricted status page through Nginx.
-- Configured stable Docker networking for monitoring.
+## 2026-11-28 — Initial operational release
 
-### Backup and Recovery
+- Added Garage and infrastructure monitoring, Admin/Viewer monitoring access, MFA replay protection, CSRF, log filtering, audit logging and Viewer provisioning.
+- Deployed Uptime Kuma with four monitors, restricted Nginx status routes and stable Docker networking.
+- Created coordinated APP/Garage backups, verified isolated MariaDB and Garage sample recovery, checked SQLite databases, configured persistent timers and retention, verified off-host SHA256.
+- Verified Nextcloud upload/download, sharing/revocation, Admin/Viewer behavior and endpoint/port restrictions.
 
-- Created a coordinated APP and Garage backup set.
-- Tested MariaDB restoration in an isolated container.
-- Tested Garage metadata restoration and sample object reads.
-- Verified Security Center and Uptime Kuma SQLite backups.
-- Configured persistent systemd backup timers.
-- Implemented retention for seven verified daily backups.
-- Verified off-host backup using SHA256.
-
-### Integration Testing
-
-- Verified Nextcloud upload and download through Garage.
-- Verified file sharing and access revocation.
-- Verified Admin and Viewer functionality.
-- Verified endpoint access restrictions.
-- Verified internal service port restrictions.
-
-### Pending
-
-- Full cold boot verification.
-- Final public-domain configuration for operations websites.
-- Clean-environment deployment rehearsal.
+See [known limitations](docs/KNOWN_LIMITATIONS.md) for remaining verification scope.

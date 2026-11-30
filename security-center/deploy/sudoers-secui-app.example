@@ -1,0 +1,4 @@
+# CLOUD-APP only. Install as /etc/sudoers.d/secui-app (root:root 0440).
+# The root-owned wrapper enforces its action/argument allowlist.
+# Validate with visudo -cf before installation. Never grant arbitrary sudo or docker.
+secui ALL=(root) NOPASSWD: /usr/local/sbin/secui-app-wrapper.py

@@ -1,41 +1,12 @@
 # Known Limitations
 
-## Infrastructure
+- One physical laptop, one Garage node (replication factor 1); no HA. Resources and storage are limited.
+- Full two-VM disaster recovery and restore directly from off-host archives have not been rehearsed; off-host transfer is manual.
+- The 2026-11-29 cold boot confirmed VM startup and persistent backup catch-up. Logrotate readiness was fixed and manually rechecked; a second cold boot of that fix is not recorded.
+- The three HTTPS hostnames were published. The Security Center origin certificate verification and selected Access redirects were observed. Unauthorized-email and invalid/expired JWT tests are separate checks.
+- Previously exposed deployment credentials require rotation; two new TV1 accounts had MFA off at the last audit. SSH passwords were still enabled. Audit logs are not tamper-proof. No comprehensive penetration test or independent outer firewall verification is claimed.
+- Intentional service outage/recovery alerts and notification delivery remain unverified. Unsigned S3 HTTP 403 proves endpoint reachability only.
+- Sanitized templates require adaptation. A complete fresh deployment from this repository has not been independently verified. Moving image tags and environment-specific backup IDs/paths must be reviewed before reuse.
+- Quota settings were verified, but controlled quota overflow was not tested. Post-boot application file-integrity testing requires separate evidence.
 
-- All production VMs share one physical laptop.
-- Garage has one node and replication factor 1.
-- Host failure may interrupt the entire service.
-- VM resources and storage capacity are limited.
-
-## Recovery
-
-- Full two-VM disaster recovery has not been rehearsed.
-- Off-host copies were checksum verified but not restored.
-- Off-host transfer is manual.
-- Actual persistent-timer catch-up remains unverified.
-
-## Security
-
-- Full penetration testing has not been performed.
-- Security Center certificate trust requires verification.
-- Previously exposed deployment credentials require rotation.
-- Audit logs are not tamper-proof external records.
-
-## Monitoring
-
-- Deliberate service outage and recovery alerts remain untested.
-- S3 availability monitoring does not verify object integrity.
-
-## Deployment
-
-- Cold boot verification is pending.
-- Public domains for the operations websites are pending.
-- Sanitized configuration templates require adaptation.
-- Full deployment from this repository remains unverified.
-- Full backup scripts contain environment-specific paths
-  and backup identifiers that require review.
-
-## Functional Testing
-
-- Storage quota configuration was verified, but exceeding
-  the configured limit was not tested.
+Evidence: [Cold boot](COLD_BOOT_TEST.md), [final security checks](FINAL_SECURITY_TEST.md), [integration tests](INTEGRATION_TEST.md).

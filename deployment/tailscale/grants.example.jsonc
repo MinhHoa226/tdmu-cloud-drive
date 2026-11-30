@@ -1,0 +1,184 @@
+// Sanitized reference of the policy reviewed on 2026-11-29.
+// Replace illustrative VPN IPs and emails, review existing grants, and validate
+// in the policy editor. Do not replace a production tailnet policy blindly.
+// Existing LAB 4 and Funnel settings are retained for reference, not new grants.
+{
+  "grants": [
+    {
+      "src": [
+        "group:admin"
+      ],
+      "dst": [
+        "tag:mgmt"
+      ],
+      "ip": [
+        "tcp:443",
+        "tcp:3389"
+      ]
+    },
+    {
+      "src": [
+        "group:operator"
+      ],
+      "dst": [
+        "tag:mgmt"
+      ],
+      "ip": [
+        "tcp:443"
+      ]
+    },
+    {
+      "src": [
+        "group:admin"
+      ],
+      "dst": [
+        "100.64.0.10"
+      ],
+      "ip": [
+        "tcp:443"
+      ]
+    },
+    {
+      "src": [
+        "group:viewer"
+      ],
+      "dst": [
+        "tag:mgmt"
+      ],
+      "ip": [
+        "tcp:443"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:shared"
+      ],
+      "dst": [
+        "100.64.0.10",
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:22"
+      ]
+    },
+    {
+      "src": [
+        "100.64.0.30"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:3900"
+      ]
+    },
+    {
+      "src": [
+        "group:admin"
+      ],
+      "dst": [
+        "100.64.0.10",
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:22"
+      ]
+    },
+    {
+      "src": [
+        "100.64.0.10"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:3900"
+      ]
+    },
+    {
+      "src": [
+        "group:admin"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:8443"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:shared"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:8443"
+      ]
+    },
+    {
+      "src": [
+        "group:admin"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:8082"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:shared"
+      ],
+      "dst": [
+        "100.64.0.20"
+      ],
+      "ip": [
+        "tcp:8082"
+      ]
+    }
+  ],
+  "ssh": [
+    {
+      "action": "check",
+      "src": [
+        "autogroup:member"
+      ],
+      "dst": [
+        "autogroup:self"
+      ],
+      "users": [
+        "autogroup:nonroot",
+        "root"
+      ]
+    }
+  ],
+  "groups": {
+    "group:admin": [
+      "admin@example.com"
+    ],
+    "group:operator": [
+      "operator@example.com"
+    ],
+    "group:viewer": [
+      "viewer@example.com"
+    ]
+  },
+  "tagOwners": {
+    "tag:mgmt": [
+      "group:admin"
+    ]
+  },
+  "nodeAttrs": [
+    {
+      "target": [
+        "autogroup:member"
+      ],
+      "attr": [
+        "funnel"
+      ]
+    }
+  ]
+}
